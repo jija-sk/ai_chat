@@ -504,14 +504,18 @@ class ChatController{
     /**
      * 获取单个会话的历史消息
      */
-    public function history(Request $request): Response
+    public function history(Request $req): Response
     {
-        // TODO: 恢复 ApiAccessMiddleware 后改回 (int)$request->uuid。
-        $memberUuid = (int)($request->uuid ?? 1);
+     
+        $params = [
+            'page'=>$req->get('page',1),
+            'pageSize'=>$req->get('pageSize',10),
+            'uuid'=>$req->uuid ?? 1,
+        ];
 
         //根据用户id查出会话id
 
-        $conversation = AiConversationsModel::where('member_uuid',$memberUuid)->first(['id', 'title']);
+        $conversation = AiConversationsModel::where('member_uuid',$params['uuid'])->first(['id', 'title']);
         if(!$conversation) {
            return showJsonReturnCodeWithOutData(400,'未找到历史会话');
         }
@@ -523,11 +527,20 @@ class ChatController{
             return showJsonReturnCodeWithOutData(400,'会话不存在');
         }
 
-        $messages = AiMessagesModel::where('conversation_id', $conversationId)
-            ->orderBy('id')
-            ->get(['id', 'role', 'content', 'created_at']);
+        $model = AiMessagesModel::where('conversation_id', $conversationId)
+            ->offset(($params['page']-1)*$params['pageSize'])
+            ->limit($params['pageSize'])
+            ->orderBy('id', 'desc')
+            // ->pages($params['pageSize'], $params['page']);
+            ->paginate($params['pageSize'], ['id', 'conversation_id', 'role', 'content', 'created_at'], 'page', $params['page']);
+       
+        if($model->isEmpty()){
+            return showJsonReturnCodeWithOutData( 2003, '没有历史消息');
+        }
 
-        return showJsonReturnCode(200, $messages->toArray(), 'success');
+        $total = $model->total();
+        $list  = $model->items();
+        return showJsonReturnCode(200, ['list'=>$list,'total'=>$total], 'success');
 
         // return showJsonReturnCode(200, [
         //     'conversation' => [
