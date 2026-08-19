@@ -1,0 +1,17 @@
+/runtime
+/.idea
+/.vscode
+/vendor
+*.log
+.env
+/tests/tmp
+/tests/.phpunit.result.cache
+composer_bak.lock
+vendor.zip
+public/BNC1x0tPpz8ZjXiE.txt
+public/GZfEAwwRZGZj3ka.txt
+public/GZfEAwwRZGZj3kat.txt
+public/kM8rV5dF3tZ2oC0.txt
+public/ZM6fRDjXJWgilna.txt
+.kiro/
+.codexignore
